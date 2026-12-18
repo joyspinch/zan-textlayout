@@ -1,0 +1,7 @@
+{
+  "util_algo_round26": {
+    "arc": true,
+    "out": "tests/conformance/util_algo_round26.out",
+    "src": "tests/conformance/util_algo_round26.zan"
+  }
+}
