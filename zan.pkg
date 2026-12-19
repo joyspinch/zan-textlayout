@@ -5,7 +5,7 @@ description = "Headless stream text layout engine for Zan: injected font metrics
 author = "Zan Team"
 license = "MIT"
 catalog = "Zan.TextLayout"
-capabilities = ["File", "Native"]
+capabilities = []
 
 [dependencies]
 Zan.Office.Core = { version = "^1.0.0", source = "github:joyspinch/zan-office-core#main" }
