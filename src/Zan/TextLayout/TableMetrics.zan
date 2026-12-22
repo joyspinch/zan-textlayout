@@ -7,7 +7,7 @@ public delegate double WidthFn(int codePoint);
 // 调用方注入宽度表的度量实现——任意来源（真实字体文件解析、Gui 度量快照、
 // 手工校准表）都可以包成 WidthFn 接进来。宽度回调按码点查询；纵向度量
 // （ascent/descent/gap）由构造参数给定 em 值。实例级状态，无包级 static。
-public class TableMetrics : IFontMetrics {
+internal class TableMetrics : IFontMetrics {
     public double fontSizePt;       // 基准字号（pt）
     public double ascentEm;         // 上伸部（em）
     public double descentEm;        // 下伸部（em，正值）

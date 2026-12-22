@@ -61,7 +61,7 @@ public class Tok {
 }
 
 // 贪心填充的行内状态（实现细节）。
-public class WrapCtx {
+internal class WrapCtx {
     public string src;
     public ParagraphStyle style;
     public double avail;
