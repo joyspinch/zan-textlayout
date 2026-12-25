@@ -722,6 +722,23 @@ public class LineBreaker {
                     }
                 }
             }
+        } else if (a == HAlign.Distributed) {
+            if (natural < curAvail && lineText.Length > 0) {
+                int cpCnt = 0;
+                bool hasTab = false;
+                int[] cKind = sc.curKind;
+                int[] cCpCnt = sc.curCpCnt;
+                for (int i = 0; i < cn; i = i + 1) {
+                    if (cKind[i] == 2) { hasTab = true; break; }
+                    cpCnt = cpCnt + cCpCnt[i];
+                }
+                if (!hasTab && cpCnt > 1) {
+                    charExtra = (curAvail - natural) / (double)(cpCnt - 1);
+                    outWidth = curAvail;
+                } else if (!hasTab && cpCnt == 1) {
+                    off = (curAvail - natural) / 2.0;
+                }
+            }
         }
         LayoutLine ln = new LayoutLine();
         ln.paragraphIndex = paragraphIndex;
