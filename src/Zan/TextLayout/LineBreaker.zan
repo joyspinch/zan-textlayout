@@ -5,60 +5,6 @@ using Zan.Office.Core;
 
 namespace Zan.TextLayout;
 
-// 分词单元（行断引擎内部形状，不属于冻结 API）。kind：0 词块 / 1 空格 /
-// 2 tab / 3 宽字符（可逐字断行）/ 4 硬断（\n \r\n \f）。
-// 类元素——List<Tok> 里就地改字段（超长词硬切时分段）是安全的。
-public class Tok {
-    public int kind;
-    public int byteStart;
-    public int byteEnd;
-    public double advance;   // 自然宽度（tab 不定宽，按行内位置解析 stop）
-    public int cp;           // kind==3 时的码点
-
-    public static Tok Word(int s, int e, double adv) {
-        Tok t = new Tok();
-        t.kind = 0;
-        t.byteStart = s;
-        t.byteEnd = e;
-        t.advance = adv;
-        return t;
-    }
-
-    public static Tok Space(int s, int e, double adv) {
-        Tok t = new Tok();
-        t.kind = 1;
-        t.byteStart = s;
-        t.byteEnd = e;
-        t.advance = adv;
-        return t;
-    }
-
-    public static Tok Tab(int s, int e) {
-        Tok t = new Tok();
-        t.kind = 2;
-        t.byteStart = s;
-        t.byteEnd = e;
-        return t;
-    }
-
-    public static Tok Cjk(int s, int e, int codePoint, double adv) {
-        Tok t = new Tok();
-        t.kind = 3;
-        t.byteStart = s;
-        t.byteEnd = e;
-        t.cp = codePoint;
-        t.advance = adv;
-        return t;
-    }
-
-    public static Tok Hard(int s, int e) {
-        Tok t = new Tok();
-        t.kind = 4;
-        t.byteStart = s;
-        t.byteEnd = e;
-        return t;
-    }
-}
 
 // 贪心填充的行内状态（实现细节）。
 internal class WrapCtx {
