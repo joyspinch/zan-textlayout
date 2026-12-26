@@ -16,7 +16,7 @@ public class TextLayoutEngine {
 
     // 多 Run 混排单段排版：不同 byte 区间使用各自的 IFontMetrics 准确测量折行与对齐。
     public static List<LayoutLine> LayoutParagraphSpans(string text, IFontMetrics fallbackFm,
-        List<TextMetricSpan> spans, ParagraphStyle style, double boxWidth) {
+        List<TextMetricSpan>? spans, ParagraphStyle style, double boxWidth) {
         return LineBreaker.BreakSpans(text, fallbackFm, spans, style, boxWidth, 0);
     }
 
@@ -39,7 +39,7 @@ public class TextLayoutEngine {
         double descent = fm.Descent();
         double baseHeight = ascent + descent + fm.LineGap();
         int pageIndex = 0;
-        LayoutPage page = null;
+        LayoutPage? page = null;
         double y = ascent;
         int np = paragraphs.Count;
         LineBreakScratch scratch = new LineBreakScratch(256);
@@ -52,13 +52,13 @@ public class TextLayoutEngine {
             ParagraphStyle baseSt = para.style != null ? para.style : TextLayoutEngine.s_defaultStyle;
             string rawText = para.text != null ? para.text : "";
             bool hasFormFeed = rawText.IndexOf("\f") >= 0;
-            List<string> segs = hasFormFeed ? TextLayoutEngine.SplitOnPageBreak(rawText) : null;
-            int ns = hasFormFeed ? segs.Count : 1;
+            List<string>? segs = hasFormFeed ? TextLayoutEngine.SplitOnPageBreak(rawText) : null;
+            int ns = (hasFormFeed && segs != null) ? segs.Count : 1;
             int k = 0;
             int paraLineOffset = 0;
             int segByteOffset = 0;
             while (k < ns) {
-                string segText = hasFormFeed ? segs[k] : rawText;
+                string segText = (hasFormFeed && segs != null) ? segs[k] : rawText;
                 ParagraphStyle st = baseSt;
                 if (k > 0) {
                     st = baseSt.Clone();

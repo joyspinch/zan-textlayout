@@ -17,7 +17,7 @@ public class ParagraphStyle {
     public double firstLineIndent;   // 首行额外缩进（pt；负值=悬挂缩进，总起点钳在 ≥0）
     public double lineSpacing;       // 行距系数：行进距=(Ascent+Descent+LineGap)×系数；≤0 按 1.0
     public double tabAdvance;        // 默认 tab 步进（pt）；≤0 取默认 = 8×空格宽
-    public List<double> tabStops;    // 可选自定义制表位位置列表（pt，递增）；遇 \t 优先对齐首个 > 当前宽度的 stop
+    public List<double>? tabStops;   // 可选自定义制表位位置列表（pt，递增）；遇 \t 优先对齐首个 > 当前宽度的 stop
     public bool collapseSpaces;      // 连续空格折叠为单个空格（tab 不折叠）
     public bool pageBreakBefore;     // 分页从本段起新页（页首已是新页则不重复换页）
     public bool keepLinesTogether;   // 段中不分页：整段尽量留在同一页（超过单页高时回退正常跨页）
@@ -48,11 +48,13 @@ public class ParagraphStyle {
         c.firstLineIndent = this.firstLineIndent;
         c.lineSpacing = this.lineSpacing;
         c.tabAdvance = this.tabAdvance;
-        if (this.tabStops != null) {
-            c.tabStops = new List<double>();
-            for (int i = 0; i < this.tabStops.Count; i = i + 1) {
-                c.tabStops.Add(this.tabStops[i]);
+        List<double>? srcStops = this.tabStops;
+        if (srcStops != null) {
+            List<double> dstStops = new List<double>();
+            for (int i = 0; i < srcStops.Count; i = i + 1) {
+                dstStops.Add(srcStops[i]);
             }
+            c.tabStops = dstStops;
         }
         c.collapseSpaces = this.collapseSpaces;
         c.pageBreakBefore = this.pageBreakBefore;

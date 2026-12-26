@@ -8,13 +8,13 @@ namespace Zan.TextLayout;
 
 // 贪心填充的行内状态（实现细节）。
 internal class WrapCtx {
-    public string src;
-    public ParagraphStyle style;
+    public string src = "";
+    public ParagraphStyle style = new ParagraphStyle();
     public double avail;
     public double availRest;
     public int paragraphIndex;
-    public List<LayoutLine> lines;
-    public List<Tok> cur;      // 当前行已放置的 token
+    public List<LayoutLine> lines = new List<LayoutLine>();
+    public List<Tok> cur = new List<Tok>();      // 当前行已放置的 token
     public double width;       // 当前行累计自然宽度
     public int spaces;         // 当前行空格数（justify 分摊用）
     public int lineIndex;      // 下一个行的段内行序
@@ -169,7 +169,7 @@ internal class LineBreakScratch {
 // 超长词硬切 + tab 展开为下一 stop + 连续空格折叠 + 四种水平对齐。
 // 纯静态纯函数——无实例状态，线程安全。
 public class LineBreaker {
-    private static IFontMetrics MetricsAt(int bytePos, List<TextMetricSpan> spans, IFontMetrics fallback, ref int cursor) {
+    private static IFontMetrics MetricsAt(int bytePos, List<TextMetricSpan>? spans, IFontMetrics fallback, ref int cursor) {
         if (spans == null || spans.Count == 0) { return fallback; }
         int cnt = spans.Count;
         if (cursor < 0 || cursor >= cnt) { cursor = 0; }
@@ -221,7 +221,7 @@ public class LineBreaker {
         return LineBreaker.TokenizeSpans(text, style, fm, null);
     }
 
-    public static List<Tok> TokenizeSpans(string text, ParagraphStyle style, IFontMetrics fm, List<TextMetricSpan> spans) {
+    public static List<Tok> TokenizeSpans(string text, ParagraphStyle style, IFontMetrics fm, List<TextMetricSpan>? spans) {
         List<Tok> toks = new List<Tok>();
         if (text == null || fm == null) { return toks; }
         if (style == null) { style = new ParagraphStyle(); }
@@ -285,17 +285,17 @@ public class LineBreaker {
     }
 
     private static void TokenizeIntoScratch(string text, ParagraphStyle style, IFontMetrics fm,
-        List<TextMetricSpan> spans, LineBreakScratch sc) {
+        List<TextMetricSpan>? spans, LineBreakScratch sc) {
         sc.tokCount = 0;
         int n = text.Length;
         if (n == 0) { return; }
         sc.EnsureTokCap(n > 64 ? (n >> 1) + 16 : 64);
 
         bool noSpans = spans == null || spans.Count == 0;
-        FixedMetrics fixedFm = noSpans ? (fm as FixedMetrics) : null;
+        FixedMetrics? fixedFm = noSpans ? (fm as FixedMetrics) : null;
         bool isFixed = fixedFm != null;
-        double fixedNarrow = isFixed ? (fixedFm.fontSizePt * fixedFm.halfEm) : 0.0;
-        double fixedWide = isFixed ? (fixedFm.fontSizePt * fixedFm.fullEm) : 0.0;
+        double fixedNarrow = fixedFm != null ? (fixedFm.fontSizePt * fixedFm.halfEm) : 0.0;
+        double fixedWide = fixedFm != null ? (fixedFm.fontSizePt * fixedFm.fullEm) : 0.0;
         double defaultSpaceAdv = isFixed ? fixedNarrow : fm.AdvanceOf(32);
 
         bool collapse = style.collapseSpaces;
@@ -406,7 +406,7 @@ public class LineBreaker {
         return (v - v) == 0.0;
     }
 
-    public static List<LayoutLine> BreakSpans(string text, IFontMetrics fm, List<TextMetricSpan> spans,
+    public static List<LayoutLine> BreakSpans(string text, IFontMetrics fm, List<TextMetricSpan>? spans,
         ParagraphStyle style, double boxWidth, int paragraphIndex) {
         List<LayoutLine> lines = new List<LayoutLine>();
         if (fm == null) { return lines; }
@@ -416,7 +416,7 @@ public class LineBreaker {
         return lines;
     }
 
-    internal static void BreakSpansInto(string text, IFontMetrics fm, List<TextMetricSpan> spans,
+    internal static void BreakSpansInto(string text, IFontMetrics fm, List<TextMetricSpan>? spans,
         ParagraphStyle style, double boxWidth, int paragraphIndex, LineBreakScratch sc,
         List<LayoutLine> lines, bool computeBaselines) {
         if (fm == null) { return; }
@@ -475,9 +475,10 @@ public class LineBreaker {
             if (kind == 2) {
                 double stop = 0.0;
                 bool matchedCustom = false;
-                if (style.tabStops != null && style.tabStops.Count > 0) {
-                    for (int si = 0; si < style.tabStops.Count; si = si + 1) {
-                        double cand = style.tabStops[si];
+                List<double>? tabStops = style.tabStops;
+                if (tabStops != null && tabStops.Count > 0) {
+                    for (int si = 0; si < tabStops.Count; si = si + 1) {
+                        double cand = tabStops[si];
                         if (LineBreaker.IsFiniteDouble(cand) && cand > curWidth + 1e-6) {
                             stop = cand;
                             matchedCustom = true;
@@ -621,7 +622,7 @@ public class LineBreaker {
         if (kind == 1) { curSpaces = curSpaces + 1; }
     }
 
-    private static void SplitLongWordFast(LineBreakScratch sc, int ti, IFontMetrics fm, List<TextMetricSpan> spans,
+    private static void SplitLongWordFast(LineBreakScratch sc, int ti, IFontMetrics fm, List<TextMetricSpan>? spans,
         string text, ParagraphStyle style, int paragraphIndex, double leftBase, double leftFirst, double availRest,
         List<LayoutLine> lines, ref double curAvail, ref double curWidth, ref int curSpaces, ref int curLineIndex) {
         int[] cpOut = sc.cpBuf;
