@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
-using Zan.Office.Core;
 namespace Zan.TextLayout;
 
 // 分词单元（行断引擎内部形状，不属于冻结 API）。kind：0 词块 / 1 空格 /
